@@ -132,6 +132,10 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="installAppBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/40 transition-colors">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span>Uygulamayı Kur</span>
+          </button>
           <button type="button" id="openSyncModalBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-950/70 hover:bg-emerald-900 text-amber-200 border border-amber-400/30 transition-colors">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
             <span id="syncStatusLabel">Canlı Bağlantı Kur</span>
@@ -486,6 +490,32 @@
     </div>
   </div>
 
+  <!-- Install App Modal -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-stone-200">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+        <h3 class="text-base font-bold text-emerald-950">Telefona Uygulama Olarak Kur</h3>
+        <button type="button" id="closeInstallModalBtn" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="mt-3 space-y-3 text-sm text-stone-700">
+        <p class="text-xs text-stone-500">Önizleme ekranında tarayıcılar yükleme penceresi açmaz. Dosyayı GitHub Pages’e yükleyip kendi linkinden açtığında aşağıdaki adımlarla telefonuna kurabilirsin:</p>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+          <p class="font-semibold text-emerald-950 text-xs">Android (Chrome)</p>
+          <p class="text-xs text-emerald-900">Sağ üstteki <strong>⋮ (Üç Nokta)</strong> menüsüne dokun → <strong>Ana ekrana ekle</strong> veya <strong>Uygulamayı yükle</strong> seçeneğini seç.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+          <p class="font-semibold text-amber-950 text-xs">iPhone (Safari)</p>
+          <p class="text-xs text-amber-900">Alt ortadaki <strong>Paylaş (↑)</strong> simgesine dokun → aşağı kaydırıp <strong>Ana Ekrana Ekle</strong>’ye bas.</p>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button type="button" id="okInstallModalBtn" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold transition-colors">Anladım</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-950 text-amber-100 text-sm font-medium shadow-lg border border-amber-400/30">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-300"></i>
@@ -818,6 +848,34 @@
         document.head.appendChild(link);
       } catch (e) {}
     })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    const installModal = document.getElementById('installModal');
+    document.getElementById('installAppBtn').addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          return;
+        } catch (err) {}
+      }
+      installModal.classList.remove('hidden');
+      installModal.classList.add('flex');
+    });
+    document.getElementById('closeInstallModalBtn').addEventListener('click', () => {
+      installModal.classList.add('hidden');
+      installModal.classList.remove('flex');
+    });
+    document.getElementById('okInstallModalBtn').addEventListener('click', () => {
+      installModal.classList.add('hidden');
+      installModal.classList.remove('flex');
+    });
 
     initFirebaseSync();
       showToast('Canlı bağlantı kaydedildi');
