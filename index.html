@@ -2,8 +2,15 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f3d2e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Üç Aylar" />
   <title>Üç Aylar Manevi Takip — Recep Ayı 30 Günlük Görev Listesi</title>
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f3d2e'/%3E%3Cpath d='M104 42c-30 0-54 24-54 54s24 54 54 54c14 0 28-6 37-15-4 1-8 2-13 2-25 0-46-21-46-46 0-21 14-39 34-44-4-3-8-5-12-5z' fill='%23fcd34d'/%3E%3Cpath d='M134 62l4 10 11 1-8 7 2 11-9-6-10 6 2-11-8-7 11-1 5-10z' fill='%23fcd34d'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f3d2e'/%3E%3Cpath d='M104 42c-30 0-54 24-54 54s24 54 54 54c14 0 28-6 37-15-4 1-8 2-13 2-25 0-46-21-46-46 0-21 14-39 34-44-4-3-8-5-12-5z' fill='%23fcd34d'/%3E%3Cpath d='M134 62l4 10 11 1-8 7 2 11-9-6-10 6 2-11-8-7 11-1 5-10z' fill='%23fcd34d'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -789,7 +796,30 @@
       try { localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg)); } catch (err) {}
       syncModal.classList.add('hidden');
       syncModal.classList.remove('flex');
-      initFirebaseSync();
+      // Register inline Web App Manifest so the site can be installed to Home Screen as a standalone app (PWA)
+    (function setupPwaManifest() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f3d2e"/><path d="M276 112c-80 0-144 64-144 144s64 144 144 144c38 0 74-15 100-40-11 3-22 5-34 5-68 0-123-55-123-123 0-56 38-104 91-118-11-8-22-12-34-12z" fill="#fcd34d"/><path d="M358 166l11 26 28 3-21 19 6 28-24-15-25 15 6-28-21-19 28-3 12-26z" fill="#fcd34d"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'Üç Aylar Manevi Takip',
+          short_name: 'Üç Aylar',
+          description: 'Recep, Şaban ve Ramazan 30 günlük manevi görev takip uygulaması',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f3d2e',
+          theme_color: '#0f3d2e',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    initFirebaseSync();
       showToast('Canlı bağlantı kaydedildi');
     });
     document.getElementById('disconnectSyncBtn').addEventListener('click', () => {
